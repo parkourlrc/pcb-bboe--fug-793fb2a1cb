@@ -57,7 +57,15 @@ Wire.setClock(50000);
 **Measure:** scope SCL rise at TP1 pin 3. Above 1 µs, the slower clock is not
 optional.
 
-### 1.3 No sensor fitted means no pull-ups at all
+**Partly settled already (2026-08-09).** A directly-wired prototype — SCD30 to a
+D1 Mini on four wires, VDD/GND/SCL/SDA, no pull-ups, no decoupling — runs the bus
+reliably. So the internal 45 kΩ is demonstrably sufficient to talk to an SCD30 at
+whatever rate that prototype uses.
+
+What it does *not* settle is this board specifically. The prototype's wires are a
+few centimetres; this board routes /SDA 62.6 mm and /SCL 65.9 mm, which is where
+the 25–40 pF estimate and the marginal 100 kHz rise time come from. The clock
+advice above stands until scoped on an assembled board.
 
 Because the pull-ups live inside the sensor module and R1/R2 are DNP, SDA and SCL
 float completely when U1's socket is empty — and for the SCD30's own sub-2 s boot.

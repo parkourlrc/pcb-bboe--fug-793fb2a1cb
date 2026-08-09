@@ -209,6 +209,18 @@ first looked, because Sensirion recommends running the bus at **50 kHz or slower
 **Resolution:** footprint R1/R2 but leave them unpopulated. Zero cost, and they are
 there if the bus ever misbehaves or a third device is added later.
 
+**Confirmed on hardware (2026-08-09).** A prototype wiring an SCD30 directly to a
+D1 Mini — VDD to 3V3, GND to G, SCL to D1, SDA to D2, four wires and nothing else —
+runs the bus reliably with **no external pull-ups at all**. That is electrically the
+configuration this board ships, since R1/R2 are DNP, so the reasoning above is no
+longer only reasoning. It also rules out the failure this decision risked: if the
+internal 45 kΩ were too weak, the symptom would be a bus that does not enumerate,
+not one that degrades quietly.
+
+The prototype leaves SEL floating and does not connect RDY, so it does not speak to
+D5 or to the RDY routing; and with no C1–C4 it is a *less* decoupled case than the
+board, not a different one.
+
 ### D5 — SEL tied to GND
 
 Datasheet: "leave floating or connect to GND for selecting I²C". Hard-tie to GND
