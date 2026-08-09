@@ -174,6 +174,43 @@ Verified against the SCD30 Interface Description v1.0 §1.1:
 
 ---
 
+## Working on it
+
+`main` is protected: it takes no direct pushes, and every commit that lands must
+already have passed CI on a branch.
+
+```sh
+git switch -c some-change
+# ... edit, then ./gen/fug.py to rebuild and re-check ...
+git commit -a
+git push -u origin some-change      # lint + build run here
+
+git switch main
+git merge --ff-only some-change     # main's tip is the commit CI passed
+git push
+```
+
+**Fast-forward only.** Squash and rebase merges are disabled on the repository,
+because both rewrite commits — and a rewritten commit is one CI never built. A
+fast-forward puts the *exact* commit that passed onto `main`, which is what makes
+"the required checks passed" mean anything about what is now on `main`.
+
+The required checks are `lint` and `build`. `build` is the whole thing: the six
+design checks, ERC, DRC, the fab-contents check, and a rebuild-and-diff proving
+the committed outputs match their source.
+
+Two consequences worth knowing:
+
+- **The green "Merge pull request" button creates a merge commit, not a
+  fast-forward.** GitHub has no fast-forward button. If you open a PR, merge it
+  locally with `--ff-only` as above; the PR closes itself when the commits land.
+- **`pre-commit` refuses commits on `main`** (`no-commit-to-branch`), which is the
+  same rule enforced one step earlier, on your own machine.
+
+```sh
+uv sync && uv run pre-commit install     # once per checkout
+```
+
 ## Building the files
 
 Every KiCad file except one is generated from scripts, so the geometry is derived
@@ -280,9 +317,17 @@ down to UUIDs and embedded timestamps. So a rebuild that changes nothing leaves
 
 ## Cutting a release
 
+Tag a commit that is already on `main`, so the release describes source that has
+passed CI and cannot be rewritten out from under it:
+
 ```sh
-git tag v1.0 && git push origin v1.0
+git switch main && git pull
+git tag -a v1.0.1 -m "what changed"
+git push origin v1.0.1
 ```
+
+Annotated (`-a`), and three-part: the major number is the board revision, per
+*Getting one made* above.
 
 CI rebuilds from the tag, runs every check, verifies the rebuild matches the
 committed tree, and attaches the Gerber package, the 1:1 check sheet, the
