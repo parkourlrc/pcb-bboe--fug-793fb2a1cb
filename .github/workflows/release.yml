@@ -16,8 +16,14 @@ name: release
 # code holding a token that can publish releases here. The SHA is the only part
 # of a `uses:` reference that cannot be repointed. Bump these deliberately; the
 # `# frozen:` comment is what makes the version legible when you do.
+# Runs on every branch push, not only on tags. That is what makes `main` protectable:
+# the required checks below attach to a branch's head commit, and because merges to
+# main are fast-forward only, the commit that lands on main is bit-for-bit the commit
+# CI already passed - not a merge or a rebase of it that nothing ever built.
 on:
   push:
+    branches:
+      - "**"
     tags:
       - "v*"
   workflow_dispatch:        # lets you exercise the build without cutting a release
