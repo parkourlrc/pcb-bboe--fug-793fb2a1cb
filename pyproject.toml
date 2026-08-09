@@ -1,0 +1,130 @@
+# Tooling configuration. fug is a board, not a Python distribution: the code in
+# gen/ is the build system that generates it, and there is nothing here to publish.
+#
+# The [project] table below exists for one reason - `uv lock` needs something to
+# resolve against, and the lockfile is what stops the linters drifting. A board
+# whose outputs are byte-reproducible should not be gated by a linter whose version
+# depends on when you last ran `uv sync`. `package = false` and the absent
+# [build-system] keep uv from ever trying to build this.
+
+[dependency-groups]
+dev = [{include-group = "lint"}, {include-group = "type"}]
+lint = [
+  "pre-commit>=4.6.1",
+  "ruff>=0.16.2"
+]
+type = [
+  "pyright>=1.1.411"
+]
+
+[project]
+name = "fug"
+requires-python = ">=3.13"
+version = "0.0.0"
+
+[tool.pyright]
+# The scripts import each other as top-level modules (import paths, import sexp),
+# which is what running them from gen/ gives them.
+extraPaths = ["gen"]
+include = ["gen", "vendor"]
+# macOS system Python is 3.13, and kicad/kicad:10.0.0 ships 3.13.5 with pcbnew on
+# its system path - so CI runs every stage, fill.py included, on 3.13. The one
+# exception is fill.py on macOS, which runs under KiCad.app's bundled 3.9;
+# pyright has no per-file version, so ruff's per-file-target-version covers it.
+pythonVersion = "3.13"
+# pcbnew and wx ship inside the KiCad application bundle and have no stubs, so
+# they are unresolvable to a type checker even on a machine that can run fill.py.
+reportMissingImports = false
+reportMissingModuleSource = false
+typeCheckingMode = "standard"
+
+[tool.ruff]
+line-length = 120
+preview = true
+# Stated explicitly rather than left to be inferred from requires-python, because
+# it is the version the code is actually checked against: macOS system Python and
+# kicad/kicad:10.0.0 in CI both run 3.13.
+target-version = "py313"
+
+[tool.ruff.lint]
+ignore = [
+  "missing-trailing-comma", # conflicts with the formatter
+  "missing-copyright-notice", # the LICENSE file covers the repository
+  "incorrect-blank-line-before-class", # conflicts with no-blank-line-before-class
+  "multi-line-summary-second-line", # conflicts with multi-line-summary-first-line
+  "docstring-missing-returns", # return values are described in the summary line
+  "line-too-long", # handled by the formatter
+  "single-line-implicit-string-concatenation", # conflicts with the formatter
+  "implicit-namespace-package", # gen/ and vendor/ are scripts, deliberately not importable packages
+  "print" # print is the interface of a build script, not a stray debug statement
+]
+select = ["ALL"]
+
+[tool.ruff.lint.flake8-annotations]
+allow-star-arg-any = true
+suppress-dummy-args = true
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+"gen/fill.py" = [
+  "module-import-not-at-top-of-file" # wx.App() must be constructed before pcbnew is imported; see the file
+]
+"gen/fug.py" = [
+  "suspicious-subprocess-import" # the CLI's job is launching kicad-cli and KiCad's interpreter
+]
+"gen/gen_fp.py" = [
+  "non-lowercase-variable-in-function", # dimensions from the datasheet keep their document names
+  "too-many-statements" # a footprint is a long straight-line sequence of shapes
+]
+"gen/gen_pcb.py" = [
+  # A board layout is irreducibly a long sequence of placements against named
+  # dimensions. Splitting generate() into ten helpers threading forty locals
+  # between them would obscure the one thing the file is for; and SPINE_LEN or
+  # BOARD_CX lowercased would stop matching the names DESIGN.md uses for them.
+  "non-lowercase-variable-in-function",
+  "too-many-branches",
+  "too-many-arguments",
+  "too-many-locals",
+  "too-many-statements",
+  "too-many-positional-arguments",
+  "global-statement" # generate() rebinds the id counter so it is idempotent
+]
+"gen/gen_sch.py" = [
+  "non-lowercase-variable-in-function", # sheet coordinates keep their document names
+  "too-many-arguments", # place() mirrors a KiCad symbol's own placement options
+  "too-many-locals",
+  "too-many-statements",
+  "too-many-positional-arguments", # ditto, positionally
+  "global-statement" # generate() rebinds the id counter so it is idempotent
+]
+"gen/probe.py" = [
+  "suspicious-subprocess-import", # probe.py shells out to kicad-cli by design
+  "subprocess-without-shell-equals-true", # ...with a fixed argv, never user input
+  "start-process-with-partial-path" # ...found on PATH, which is how kicad-cli is installed
+]
+"gen/sexp.py" = [
+  "subclass-builtin" # Sym must BE a str: every lookup is an equality test against one
+]
+
+# gen/fill.py is the only file that runs under KiCad's own interpreter, because
+# pcbnew lives there and nowhere else - and on macOS that interpreter is Python
+# 3.9.13 in KiCad 10.0.0, not the 3.13 the rest of the build uses. It takes the
+# board path as an argument and imports nothing of ours precisely so that this
+# list stays one entry long; everything else is free to use current Python.
+#
+# The pin is here because nothing else catches a violation. Everything else in the
+# repo is checked at 3.13 - ruff's target-version above, and pyright, which has no
+# per-file setting at all - so a `str | None` annotation in fill.py would lint and
+# type-check clean, then fail at runtime with "unsupported operand type(s) for |".
+# Pinned, FA102 flags it instead.
+[tool.ruff.per-file-target-version]
+"gen/fill.py" = "py39"
+
+[tool.tomlsort]
+sort_inline_tables = true
+sort_table_keys = true
+
+[tool.uv]
+package = false

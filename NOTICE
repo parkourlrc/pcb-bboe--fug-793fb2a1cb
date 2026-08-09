@@ -1,0 +1,48 @@
+fug — a D1 Mini + SCD30 CO₂ sensor carrier board
+Copyright (c) 2026 bboe
+
+Licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+License (CC BY-SA 4.0). The full text is in LICENSE.
+
+SPDX-License-Identifier: CC-BY-SA-4.0
+
+You may copy, modify, manufacture and sell boards made from this design,
+including commercially, provided you give attribution and license your changes
+under the same terms.
+
+
+What this covers
+----------------
+The hardware design (fug.kicad_pcb, fug.kicad_sch, lib/), the generators that
+produce it (gen/), and the documentation (README.md, DESIGN.md).
+
+Creative Commons recommends against CC licenses for software. That caveat is
+accepted here deliberately: gen/ is the build system for this board rather than
+a reusable library, and a single license across design, generators and
+documentation is worth more than a tailored one for 1500 lines of build script.
+
+
+Third-party material — NOT covered by the copyright above
+---------------------------------------------------------
+vendor/kicad-libs/
+    Parts of the KiCad Libraries, copyright the KiCad Librarian Team and
+    contributors, licensed CC BY-SA 4.0 with the KiCad library exception:
+    https://gitlab.com/kicad/libraries — https://www.kicad.org/libraries/license/
+
+    Redistributed here under that same license, unmodified apart from the
+    removal of unused parts. The KiCad exception waives ShareAlike for designs
+    that merely use the libraries, but explicitly not for redistributing them,
+    which is what this directory does. Since this project is also CC BY-SA 4.0
+    the terms coincide, and no license boundary is needed.
+
+vendor/SCD30_Sensirion.step
+    Sensirion's 3D model of the SCD30. Not redistributed: it is fetched from
+    sensirion.com by vendor/fetch.sh and is not part of this repository. See
+    vendor/README.md.
+
+
+Disclaimer
+----------
+This design has not been manufactured or tested. See "Known limitations" in
+README.md. It is provided as-is and without warranty of any kind; see Section 5
+of LICENSE.

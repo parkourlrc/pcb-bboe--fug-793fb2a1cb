@@ -1,0 +1,29 @@
+# KiCad local state and automatic snapshots
+*.kicad_prl
+*-backups/
+.history/
+\#auto_saved_files#
+*.kicad_pcb-bak
+*.kicad_sch-bak
+fp-info-cache
+
+# Seeded KiCad config used only to silence library-resolution noise in ERC/DRC
+gen/.kicadcfg/
+
+# Python. uv.lock IS committed - it is what pins the linters that gate the build.
+gen/__pycache__/
+__pycache__/
+*.pyc
+.venv/
+
+# macOS
+.DS_Store
+
+# Third-party model: fetched by vendor/fetch.sh, not redistributed
+vendor/*.step
+vendor/*.zip
+
+# Order package and 3D render: build products, not source. The zip is published
+# as a release asset by .github/workflows/release.yml on a version tag.
+fab/*.zip
+fab/*-render-*.png

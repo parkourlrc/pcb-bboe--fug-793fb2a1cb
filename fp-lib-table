@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "fug")(type "KiCad")(uri "${KIPRJMOD}/lib/fug.pretty")(options "")(descr "Project-local footprints for cosensor"))
+)

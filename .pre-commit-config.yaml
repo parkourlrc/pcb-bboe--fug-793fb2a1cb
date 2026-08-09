@@ -1,0 +1,38 @@
+repos:
+  - hooks:
+      - args: [ --exit-non-zero-on-fix, --fix ]
+        id: ruff
+      - id: ruff-format
+    repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 7c55798a78262d14b2074abf623d8a992ebb70d4  # frozen: v0.16.2
+
+  - hooks:
+      - files: ^(.*\.toml)$
+        id: toml-sort-fix
+    repo: https://github.com/pappasam/toml-sort
+    rev: 2970ae9bb7124fe5117a27e10c10d2da051ce05a  # frozen: v0.24.4
+
+  - hooks:
+      - id: check-added-large-files
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: check-toml
+      - id: check-yaml
+      # LICENSE is byte-identical to Creative Commons' canonical text, which is
+      # what makes GitHub detect it; reformatting it at all breaks that.
+      - exclude: ^LICENSE$
+        id: end-of-file-fixer
+      - args: [ --fix=lf ]
+        id: mixed-line-ending
+      - id: no-commit-to-branch
+      # sort-simple-yaml is deliberately absent. It is for flat key/value files;
+      # pointed at a GitHub workflow it reorders top-level keys and leaves `jobs:`
+      # below the steps that belong to it, producing a file that still parses as
+      # YAML and is meaningless as a workflow.
+      #
+      # Generated KiCad files are tab-indented and byte-reproducible; stripping
+      # whitespace from them would fight the generators every commit.
+      - exclude: ^(LICENSE|fab/|lib/|vendor/kicad-libs/|.*\.kicad_(pcb|sch|sym|mod|pro|prl)$)
+        id: trailing-whitespace
+    repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0

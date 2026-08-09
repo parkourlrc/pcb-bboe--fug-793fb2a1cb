@@ -1,0 +1,182 @@
+name: release
+
+# Publish the manufacturing package. Tag a revision and the Gerbers you can
+# actually send to a fab appear as a release asset, built from the tagged source
+# rather than from whatever happened to be in someone's fab/ directory.
+#
+# The build is byte-reproducible (see gen/ids.py), so the asset attached here is
+# identical to what `./gen/fug.py` produces locally from the same commit. That
+# is the point: a release is a claim about a specific source revision, and the
+# claim is checkable.
+#
+# Every action is pinned to a commit SHA with the release it corresponds to in a
+# trailing `# frozen:` comment, matching how .pre-commit-config.yaml pins its
+# hooks. Tags are mutable - `@v3` is a pointer its owner can move - and this
+# workflow runs with `contents: write`, so a moved tag would be someone else's
+# code holding a token that can publish releases here. The SHA is the only part
+# of a `uses:` reference that cannot be repointed. Bump these deliberately; the
+# `# frozen:` comment is what makes the version legible when you do.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:        # lets you exercise the build without cutting a release
+
+permissions:
+  contents: write           # required to create the release and upload assets
+
+jobs:
+  # Lint and type-check on the versions uv.lock pins, not on whatever a runner
+  # happens to install. It is a separate job from the build because it needs
+  # neither KiCad nor the 2.6 GB container, and the build gates on it: a release
+  # should not be cut from a tree that does not pass its own linter.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # frozen: v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9  # frozen: v9.0.0
+        with:
+          enable-cache: true
+
+      - name: Install the locked toolchain
+        # --locked fails outright if uv.lock has drifted from pyproject.toml, so
+        # the versions used here are exactly the committed ones. The interpreter
+        # comes from .python-version (3.13), matching what ruff and pyright are
+        # configured to check against.
+        run: uv sync --locked
+
+      - name: ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: pyright
+        run: uv run pyright
+
+  build:
+    needs: lint
+    runs-on: ubuntu-latest
+    container:
+      # Pinned to the exact patch release, not the floating 10.0 tag. kicad-cli
+      # stamps its own version into every Gerber header, so 10.0.5 would rebuild
+      # different bytes than the committed 10.0.0 output and the reproducibility
+      # check below would fail on every release for no real reason. Bump this
+      # deliberately, alongside a rebuild, when moving to a newer KiCad.
+      image: kicad/kicad:10.0.0
+      options: --user root
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # frozen: v7.0.1
+
+      - name: Show toolchain
+        run: |
+          kicad-cli version
+          python3 --version
+
+      - name: Build and run all checks
+        # fug.py exits non-zero if ERC, DRC, zone fill, keepout intrusion, silk
+        # containment, label ownership or the staleness guard fail, so a broken
+        # design cannot be published.
+        #
+        # The 3D placement probe is the exception and reports SKIPPED here. It
+        # needs Sensirion's STEP model, and vendor/fetch.sh needs curl and unzip -
+        # this image has neither (only shasum, sha256sum and git). Nothing
+        # manufactured depends on the model, so the build degrades to a reported
+        # skip rather than a failure; the probe runs on a developer machine, where
+        # the model is present. Making it run here would mean installing curl and
+        # unzip and pulling 1.4 MB from sensirion.com on every release.
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          ./gen/fug.py
+
+      - name: Confirm the tree is reproducible
+        # The committed board and fab outputs must match what this tag rebuilds.
+        # If they differ, someone edited a generated file by hand or committed a
+        # stale build, and the release would not describe its own source.
+        #
+        # fab/fug-schematic.pdf is excluded, and only that file. Verified against
+        # kicad/kicad:10.0.0: of the sixteen build outputs, fifteen are
+        # byte-identical between macOS and Linux - the board, the schematic
+        # source, every Gerber, the drill file, the package and the 1:1 check
+        # sheet. The schematic PDF is not, because KiCad falls back to its
+        # built-in stroke font where a system font is unavailable and draws the
+        # glyphs as ~390 extra line segments. Same drawing, different bytes, and
+        # nothing a design depends on.
+        run: |
+          if ! git diff --quiet -- . ':(exclude)fab/fug-schematic.pdf'; then
+            echo "::error::rebuilding the tagged source changed tracked files:"
+            git --no-pager diff --stat -- . ':(exclude)fab/fug-schematic.pdf'
+            exit 1
+          fi
+          echo "rebuild matches the committed tree"
+          # Report on the excluded file rather than ignoring it. `git diff --quiet`
+          # short-circuits, so without this the run cannot tell us whether the
+          # exclusion is still earning its place or is now just superstition.
+          if git diff --quiet -- fab/fug-schematic.pdf; then
+            echo "::notice::fab/fug-schematic.pdf matched too - the exclusion above is no longer needed"
+          else
+            echo "::notice::fab/fug-schematic.pdf differs, as expected (stroke-font fallback)"
+            git --no-pager diff --stat -- fab/fug-schematic.pdf
+          fi
+
+      - name: Collect assets
+        id: assets
+        run: |
+          NAME=fug
+          # The board revision comes from gen/paths.py, the same constant that
+          # feeds the back silkscreen and the fab timestamps. A manufacturing
+          # package that does not say which board it is invites the one mistake
+          # this whole repository exists to avoid.
+          REV=$(python3 -c "import sys; sys.path.insert(0, 'gen'); import paths; print(paths.REV)")
+          REV_DATE=$(python3 -c "import sys; sys.path.insert(0, 'gen'); import paths; print(paths.REV_DATE)")
+          mkdir -p dist
+          cp "fab/${NAME}-gerbers.zip"        "dist/${NAME}-${GITHUB_REF_NAME}-gerbers.zip"
+          cp fab/footprint-check-1to1.pdf     "dist/${NAME}-${GITHUB_REF_NAME}-footprint-check-1to1.pdf"
+          cp "fab/${NAME}-schematic.pdf"      "dist/${NAME}-${GITHUB_REF_NAME}-schematic.pdf"
+          cp "fab/${NAME}-bom.csv"            "dist/${NAME}-${GITHUB_REF_NAME}-bom.csv"
+          cp "fab/${NAME}-pos.csv"            "dist/${NAME}-${GITHUB_REF_NAME}-pos.csv"
+          ls -l dist
+          # Written outside dist/, because `files: dist/*` below uploads whatever
+          # is in there - and the notes are already the release body, so keeping
+          # them in dist/ published them a second time as a downloadable asset.
+          {
+            echo "### Manufacturing package — board rev ${REV}"
+            echo
+            echo "Upload \`${NAME}-${GITHUB_REF_NAME}-gerbers.zip\` to your fab."
+            echo "Built from \`${GITHUB_SHA}\`; the build is byte-reproducible, so"
+            echo "\`./gen/fug.py\` at this tag produces the same archive."
+            echo
+            echo "Boards from this package are marked **rev ${REV} · ${REV_DATE}** on the"
+            echo "back silkscreen. That marking, not the tag, identifies the physical board."
+            echo
+            echo "| Setting | Value |"
+            echo "|---|---|"
+            echo "| Board revision | **${REV}** (${REV_DATE}) |"
+            echo "| Layers | 2 |"
+            echo "| Size | 36 x 57 mm |"
+            echo "| Thickness | 1.6 mm |"
+            echo "| Copper | **1 oz** - 2 oz doubles the neck's thermal conduction |"
+            echo "| Min track / hole | 0.2 mm / 0.4 mm |"
+            echo "| Finish | HASL |"
+            echo
+            echo "Print the footprint check sheet at **100 %** on US Letter and"
+            echo "confirm the outline measures 36.00 x 57.00 mm before ordering."
+          } > release-notes.md
+
+      - name: Publish release
+        # Tags only. Without this guard a workflow_dispatch run from main would
+        # name every asset fug-main-* and then ask the release action to publish
+        # against a ref that is not a tag - so the "exercise the build without
+        # cutting a release" above would have done neither cleanly. Dispatch now
+        # runs the build and both gates, and stops here.
+        if: startsWith(github.ref, 'refs/tags/')
+        # v3, not v2: v2 targets Node.js 20, which GitHub now force-runs on Node 24
+        # and warns about on every release. Verified against a rehearsal tag.
+        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228  # frozen: v3.0.2
+        with:
+          body_path: release-notes.md
+          files: dist/*
+          fail_on_unmatched_files: true

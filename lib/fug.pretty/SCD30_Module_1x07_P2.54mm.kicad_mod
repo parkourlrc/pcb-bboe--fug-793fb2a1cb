@@ -1,0 +1,294 @@
+(footprint "SCD30_Module_1x07_P2.54mm"
+	(version 20260206)
+	(generator "fug-gen")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Sensirion SCD30 CO2/RH/T module on a 1x07 2.54mm socket. Body outline (35x23mm) drawn on Cmts.User - it overhangs the board edge in +Y. Sensing apertures are on the module BOTTOM face. Datasheet v1.0 Table 6.")
+	(tags "SCD30 Sensirion CO2 NDIR sensor module socket")
+	(attr through_hole)
+	(property "Reference" "U**"
+		(at 18.6 0 0)
+		(layer "F.SilkS")
+		(uuid "d6555fc0-9588-5c70-9f52-3aadddef0526")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SCD30"
+		(at 18.6 -2.2 0)
+		(layer "F.Fab")
+		(uuid "d90e8c98-8ef6-5d9d-81c2-3995e84a77c5")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0.00 0)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "84e113cb-3e7e-5af2-bebf-97ff2334a17b")
+	)
+	(pad "2" thru_hole oval
+		(at 2.54 0)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "492a9480-1448-57b6-9e75-1cd3e0c317ac")
+	)
+	(pad "3" thru_hole oval
+		(at 5.08 0)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1f3612be-c06a-5702-b890-c05f8124c180")
+	)
+	(pad "4" thru_hole oval
+		(at 7.62 0)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "af1cb807-73ad-5b27-be86-9e07fbaf9d60")
+	)
+	(pad "5" thru_hole oval
+		(at 10.16 0)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "99c10317-5103-573a-b957-0692717cc0a5")
+	)
+	(pad "6" thru_hole oval
+		(at 12.70 0)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d490fd69-4d10-5f6b-a869-343286ca0d91")
+	)
+	(pad "7" thru_hole oval
+		(at 15.24 0)
+		(size 1.7 1.7)
+		(drill 1.0)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "98d92302-30b2-5cc7-b877-621472844ed7")
+	)
+	(fp_text user "VDD"
+		(at 0.00 -2.9 90)
+		(layer "F.SilkS")
+		(uuid "14bf803f-fe93-5a8f-8959-a043da55bef5")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.1)
+			)
+		)
+	)
+	(fp_text user "GND"
+		(at 2.54 -2.9 90)
+		(layer "F.SilkS")
+		(uuid "7595e30c-793a-5160-ab36-c811ebeba48f")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.1)
+			)
+		)
+	)
+	(fp_text user "SCL"
+		(at 5.08 -2.9 90)
+		(layer "F.SilkS")
+		(uuid "93d841f9-4ae7-5aad-997b-ac5752c56868")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.1)
+			)
+		)
+	)
+	(fp_text user "SDA"
+		(at 7.62 -2.9 90)
+		(layer "F.SilkS")
+		(uuid "895eb8c2-6034-57d5-a997-a001a34deaa6")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.1)
+			)
+		)
+	)
+	(fp_text user "RDY"
+		(at 10.16 -2.9 90)
+		(layer "F.SilkS")
+		(uuid "3bfc0089-8bbf-5fe6-8f0b-7d6e4a820099")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.1)
+			)
+		)
+	)
+	(fp_text user "PWM"
+		(at 12.70 -2.9 90)
+		(layer "F.SilkS")
+		(uuid "049ecce1-686d-536e-a0c9-88bd40635caa")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.1)
+			)
+		)
+	)
+	(fp_text user "SEL"
+		(at 15.24 -2.9 90)
+		(layer "F.SilkS")
+		(uuid "4a4be25d-c499-5cc0-a2c8-b6c4a5f0a0b9")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.1)
+			)
+		)
+	)
+	(fp_line
+		(start -1.5 -1.5)
+		(end -1.5 1.5)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "1950dd00-0610-50c4-8216-968a7b132c1d")
+	)
+	(fp_line
+		(start -1.5 -1.5)
+		(end -0.6 -1.5)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "d85af98f-f17d-5adf-9d40-cc677a2de311")
+	)
+	(fp_line
+		(start -1.5 1.5)
+		(end -0.6 1.5)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "e2985159-f27c-5247-9a25-0e3a5f34937d")
+	)
+	(fp_text user "1"
+		(at 0 2.4 0)
+		(layer "F.SilkS")
+		(uuid "f9feda3b-f261-5b39-8f82-116ecf01f7a9")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.18)
+			)
+		)
+	)
+	(fp_rect
+		(start -1.6 -1.6)
+		(end 16.84 1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "ea6a9a61-385e-56a2-ae1a-8c30553624ed")
+	)
+	(fp_rect
+		(start -1.4 -1.4)
+		(end 33.6 21.6)
+		(stroke
+			(width 0.15)
+			(type dash)
+		)
+		(fill no)
+		(layer "Cmts.User")
+		(uuid "94470413-13f8-53c5-b1fe-448278239c56")
+	)
+	(fp_text user "SCD30 35 x 23 mm"
+		(at 16.0 19.0 0)
+		(layer "Cmts.User")
+		(uuid "19e92f7d-b48e-5805-b77e-8fff62514d3a")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "body overhangs board edge"
+		(at 16.0 16.9 0)
+		(layer "Cmts.User")
+		(uuid "6622ee6e-42d5-53fb-9a61-927595814f52")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "apertures face DOWN"
+		(at 16.0 15.1 0)
+		(layer "Cmts.User")
+		(uuid "27b81863-fbf0-563c-82e9-6656ff48cc36")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_text user "RH/T aperture this end"
+		(at 8.0 11.5 0)
+		(layer "Cmts.User")
+		(uuid "027ca67b-b0f1-5473-bfc0-7cd878373a5b")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(fp_rect
+		(start -1.27 -1.27)
+		(end 16.51 1.27)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "bd359d4c-9e6c-5f50-8f03-49f70a51d54e")
+	)
+	(model "${KIPRJMOD}/vendor/SCD30_Sensirion.step"
+		(offset
+			(xyz 14.65 -13.3 8.5)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz -90 0 0)
+		)
+	)
+	(embedded_fonts no)
+)
