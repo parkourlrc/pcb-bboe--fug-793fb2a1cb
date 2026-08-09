@@ -130,6 +130,11 @@ jobs:
 
       - name: Collect assets
         id: assets
+        # Tags only, like the publish step below. Asset names embed the ref, and a
+        # branch ref contains a slash - `dist/fug-ci/branch-protection-gerbers.zip`
+        # needs a directory that does not exist, so this failed the moment CI began
+        # running on branches. There is nothing to collect off a tag regardless.
+        if: startsWith(github.ref, 'refs/tags/')
         run: |
           NAME=fug
           # The board revision comes from gen/paths.py, the same constant that
